@@ -24,7 +24,7 @@ python3 --version
 1. Download the project:
 
    ```bash
-   git clone https://github.com/<your-username>/personal-finance-calculator.git
+   git clone https://github.com/YOUR_GITHUB_USERNAME/personal-finance-calculator.git
    cd personal-finance-calculator
    ```
 
