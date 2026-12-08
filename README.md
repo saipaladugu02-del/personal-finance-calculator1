@@ -24,8 +24,8 @@ python3 --version
 1. Download the project:
 
    ```bash
-   git clone https://github.com/saipaladugu02-del/personal-finance-calculator.git
-   cd personal-finance-calculator
+   git clone https://github.com/saipaladugu02-del/personal-finance-calculator1.git
+   cd personal-finance-calculator1
    ```
 
 2. That's all you need to run the program, because it has no runtime dependencies.
