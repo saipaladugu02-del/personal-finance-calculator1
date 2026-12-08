@@ -11,6 +11,9 @@ calculator results. This module only reads and writes that file.
 import json
 import os
 
+# Every tracker entry must have these fields ("note" is optional).
+ENTRY_FIELDS = ("kind", "amount", "category", "date")
+
 
 def empty_data():
     """Return a fresh, empty data object."""
@@ -27,6 +30,10 @@ def check_structure(data, path):
         for item in data[key]:
             if not isinstance(item, dict):
                 raise ValueError(f"{path} has an item in '{key}' that is not an object.")
+    for entry in data["entries"]:
+        for field in ENTRY_FIELDS:
+            if field not in entry:
+                raise ValueError(f"{path} has an entry without a '{field}' field.")
 
 
 def load_data(path):
