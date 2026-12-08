@@ -7,6 +7,7 @@ with a message that the command-line layer shows to the user.
 """
 
 import math
+from datetime import datetime
 
 # Safety limit for the goal calculator: 100 years, counted in months.
 MAX_GOAL_MONTHS = 1200
@@ -169,4 +170,106 @@ def budget_split(monthly_income):
         "needs": monthly_income * 50 / 100,
         "wants": monthly_income * 30 / 100,
         "savings": monthly_income * 20 / 100,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Money tracker
+# ---------------------------------------------------------------------------
+
+VALID_KINDS = ("income", "expense")
+
+
+def check_date(date_text):
+    """Raise ValueError unless date_text is a real date written as YYYY-MM-DD."""
+    try:
+        datetime.strptime(date_text, "%Y-%m-%d")
+    except (TypeError, ValueError):
+        raise ValueError(f"Date must be a real date written as YYYY-MM-DD, got '{date_text}'.")
+
+
+def check_month(month_text):
+    """Raise ValueError unless month_text is a month written as YYYY-MM."""
+    try:
+        datetime.strptime(month_text, "%Y-%m")
+    except (TypeError, ValueError):
+        raise ValueError(f"Month must be written as YYYY-MM, got '{month_text}'.")
+
+
+def make_entry(kind, amount, category, date, note=""):
+    """Build a validated tracker entry.
+
+    kind must be "income" or "expense", amount must be positive, category
+    must not be empty, and date must be YYYY-MM-DD. The category is
+    stored in lowercase so "Food" and "food" are grouped together, and
+    the amount is rounded to cents.
+
+    Returns a dict with kind, amount, category, date and note.
+    """
+    if kind not in VALID_KINDS:
+        raise ValueError(f"Kind must be 'income' or 'expense', got '{kind}'.")
+
+    check_positive(amount, "Amount")
+    amount = round(amount, 2)
+    if amount <= 0:
+        raise ValueError("Amount must be at least $0.01.")
+
+    category = category.strip().lower()
+    if category == "":
+        raise ValueError("Category cannot be empty.")
+
+    check_date(date)
+
+    return {
+        "kind": kind,
+        "amount": amount,
+        "category": category,
+        "date": date,
+        "note": note.strip(),
+    }
+
+
+def filter_by_month(entries, month=None):
+    """Return the entries whose date falls in month (YYYY-MM).
+
+    With month=None, every entry is returned. The result is sorted by date;
+    entries with the same date keep the order they were added in.
+    """
+    if month is None:
+        chosen = list(entries)
+    else:
+        check_month(month)
+        chosen = [entry for entry in entries if entry["date"][:7] == month]
+    return sorted(chosen, key=lambda entry: entry["date"])
+
+
+def summarize(entries, month=None):
+    """Total up tracker entries, optionally for a single month (YYYY-MM).
+
+    Returns a dict with:
+        income       - total of income entries
+        expenses     - total of expense entries
+        net          - income minus expenses
+        by_category  - {category: total spent}, expenses only
+        count        - how many entries were included
+    """
+    chosen = filter_by_month(entries, month)
+
+    income = 0.0
+    expenses = 0.0
+    by_category = {}
+    for entry in chosen:
+        if entry["kind"] == "income":
+            income = income + entry["amount"]
+        else:
+            expenses = expenses + entry["amount"]
+            category = entry["category"]
+            by_category[category] = by_category.get(category, 0.0) + entry["amount"]
+
+    return {
+        "income": round(income, 2),
+        "expenses": round(expenses, 2),
+        "net": round(income - expenses, 2),
+        "by_category": {name: round(total, 2) for name, total in by_category.items()},
+        "count": len(chosen),
     }
