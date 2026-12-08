@@ -19,10 +19,7 @@ commits, based on my written prompt. I did not write the code myself.
 - Claude tested on Python 3.9.25 on Linux, not my Python 3.9.6 on Mac, so I
   re-ran everything on my own machine.
 
-## Verified by me
-- `python3 -m pytest -v` → result: ________  date: ________
-- README example commands run and match the README → date: ________
-- GitHub Actions passing on main → date: ________
+
 
 ## What I would do differently
 - Improve at turning what's in my mind into prompts, so the AI's output
