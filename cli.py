@@ -307,7 +307,12 @@ def main(argv=None):
     None, argparse reads the real command line.
     """
     parser = build_parser()
-    args = parser.parse_args(argv)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as stop:
+        # argparse stops the program for --help (code 0) and for bad
+        # arguments (code 1, see FinanceParser.error). Return that code.
+        return stop.code
     try:
         args.handler(args)
     except ValueError as error:
